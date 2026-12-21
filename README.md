@@ -4,7 +4,7 @@
 
 A purchase order requests 42 boxes. A signed amendment reduces the count to 34. A delivery log lists two arrivals and a separate shipment for another dock. Can a small local model reconcile them and write a handoff without changing the source records?
 
-[中文说明](README.zh-CN.md) · [Run the example](#try-the-shipping-desk) · [Retrieval study](evaluation/README.md) · [ClawArena plugin](bridge/README.md)
+[中文说明](README.zh-CN.md) · [Run the example](#try-the-shipping-desk) · [Retrieval study](evaluation/README.md) · [Archive interference](evaluation/interference.md) · [ClawArena plugin](bridge/README.md)
 
 ## Try the shipping desk
 
