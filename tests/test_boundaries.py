@@ -133,6 +133,36 @@ class Updates(unittest.IsolatedAsyncioTestCase):
 
 
 class Retrieval(unittest.TestCase):
+    def test_dense_unrelated_table_and_in_scope_controls(self):
+        repeated = "tracking,harbor,code\n" + "".join(
+            f"R{i:03},Greenport,returned\n" for i in range(750)
+        )
+        docs = {
+            "manifest.txt": "Order 45 is routed to Park Street.",
+            "old.csv": repeated,
+        }
+
+        def extract(q, history=()):
+            return packet(make_task(Path(), q, history), docs, 35000)
+
+        pack = extract("Write note.md for the shipment in manifest.txt.")
+        self.assertIn("Park Street", pack.text)
+        self.assertNotIn("Greenport", pack.text)
+        self.assertIn("old.csv", pack.text)
+        self.assertNotIn("old.csv", pack.complete_files)
+        for q in (
+            "Compare old.csv to manifest.txt.",
+            "Find R455 relative to manifest.txt.",
+            "Inspect all files, including manifest.txt.",
+            "Check the harbor in manifest.txt.",
+        ):
+            with self.subTest(q=q):
+                self.assertIn("Greenport", extract(q).text)
+        self.assertIn(
+            "Greenport",
+            extract("Read manifest.txt.", (Turn("user", "Please check old.csv"),)).text,
+        )
+
     def test_most_recent_correction_survives_without_conversation_tail(self):
         turns = tuple(
             Turn("user", f"Always record version R{i}. " + "Data " * 95)

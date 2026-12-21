@@ -60,6 +60,7 @@ python -m evaluation.study
 
 - Supply a small, disposable directory of approved records. The scanner admits at most 100 supported files, 4 MiB each and 12 MiB in total. History is an optional local JSONL file of at most 1 MiB. Read [the example](examples/history.jsonl) for the four fields.
 - Quote paths with spaces. Use explicit instructions such as "Write brief.md" or "Update memo.txt". The path parser is a conservative heuristic. It may miss a valid request or misread an ambiguous sentence. Review every result. Output formats are Markdown, text, reStructuredText, JSON, JSONL, CSV and TSV, up to eight files and 128 KiB per file.
+- In file-scoped requests, a large unreferenced table dominated by one repeated row pattern can stay in the file inventory without consuming the context. Matching terms, explicit file names and broad read requests override this heuristic. It can miss a link expressed only through a synonym.
 - Only run against a trusted local endpoint. Review the context using --preview before sharing any result. Model answers can contain source data, false statements or misleading claims about actions. Check the saved file list and file contents. Inspect spreadsheet text before opening it in software that interprets formulas.
 - The filesystem checks assume a private workspace without concurrent writers. Individual replacements are atomic on supported filesystems. A batch cannot guarantee recovery from a crash. Run external benchmark scripts in a separate OS sandbox.
 

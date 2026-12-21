@@ -221,22 +221,78 @@ class Packet:
     complete_files: frozenset[str] = frozenset()
 
 
+def repetitive_tables(task, docs, words):
+    """Exclude a repetitive, unreferenced table only for a file-scoped request.
+
+    The table stays in the inventory, and can never count as fully visible.
+    An explicit name or any content match brings the source back into scope.
+    """
+    query = task.message.casefold()
+    if not any(name.casefold() in query for name in docs):
+        return set()
+    if re.search(
+        r"\b(all|every|each|entire|whole|across|tables?|spreadsheets?|csv|tsv|logs?)\b"
+        r"|全部|所有|每个|整份|全量|表格|逐一|日志",
+        query,
+    ):
+        return set()
+    recent = "\n".join(
+        t.content.casefold() for t in task.conversation[-6:] if t.role == "user"
+    )
+    omitted = set()
+    for name, text in docs.items():
+        if (
+            not name.casefold().endswith((".csv", ".tsv", ".jsonl", ".log"))
+            or name.casefold() in query
+            or name.casefold() in recent
+            or size(text) < 8192
+            or text.count("\n") < 64
+        ):
+            continue
+        # A single dominant row pattern after digit normalization is strong
+        # evidence of repetition. Free-form text is never filtered here.
+        lines = text.splitlines()
+        patterns = Counter(re.sub(r"\d+", "#", line) for line in lines)
+        if patterns.most_common(1)[0][1] < 0.85 * len(lines):
+            continue
+        if any(
+            term in words and (len(term) >= 3 or "\u3400" <= term[0] <= "\u9fff")
+            for term in tokens(name + "\n" + text)
+        ):
+            continue
+        omitted.add(name)
+    return omitted
+
+
 def packet(task: Task, docs: dict[str, str], budget=42300) -> Packet:
     if budget < 5000:
         raise ValueError("Context budget is too small")
-    chunks = list(blocks(task, docs))
+    available = list(blocks(task, docs))
     current = task.message
     query = Counter(tokens(current))
     recent_query = set(
         tokens(" ".join(t.content for t in task.conversation[-4:] if t.role == "user"))
     )
+    omitted = repetitive_tables(task, docs, query.keys() | recent_query)
+    chunks = [b for b in available if b.origin != "file" or b.source not in omitted]
     stem = "Latest authorized workspace and conversation excerpts. File names:\n"
-    stem += trim("\n".join(sorted(docs)), min(budget // 10, 3100)) + "\n"
+    stem += (
+        trim(
+            "\n".join(
+                name + (" [repeated rows omitted]" if name in omitted else "")
+                for name in sorted(docs)
+            ),
+            min(budget // 10, 3100),
+        )
+        + "\n"
+    )
     memo = "\nPrior requests and earlier answers for reference. Recheck past claims against the evidence.\n"
     memo += _memory(task, min(7600, budget // 5))
     room = budget - size(stem) - size(memo) - 2
     if not chunks:
-        return Packet(stem + memo, (), 0, 0, frozenset(docs))
+        return Packet(
+            stem + memo, (), len(available), 0, frozenset(docs.keys() - omitted)
+        )
     df = Counter()
     for chunk in chunks:
         df.update(chunk.terms.keys())
@@ -356,11 +412,11 @@ def packet(task: Task, docs: dict[str, str], budget=42300) -> Packet:
         taken.values(), key=lambda b: (b.order, b.line, int(b.key.split(".")[1]))
     )
     payload = stem + "".join(b.render() for b in ordered) + memo
-    partial = {b.source for b in chunks if b.origin == "file" and b.key not in taken}
+    partial = {b.source for b in available if b.origin == "file" and b.key not in taken}
     return Packet(
         payload,
         tuple(b.key for b in ordered),
-        len(chunks),
+        len(available),
         len(per_source),
         frozenset(docs.keys() - partial),
     )
