@@ -1,0 +1,11 @@
+{
+  "seed": 712023,
+  "cases": 240,
+  "required_sentences": 480,
+  "budgets": [
+    8192,
+    42300
+  ],
+  "corpus_sha256": "3d80bf95cdffea0d6fa5befe297928543f2a4548536eedd79d320eda5f91e463",
+  "required_sha256": "81dae539ce6076442bd31666d0c662261005d1c73bbaef24a0902dec8949fe3e"
+}

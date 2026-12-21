@@ -1,0 +1,145 @@
+{
+  "manifest": {
+    "seed": 712023,
+    "cases": 240,
+    "required_sentences": 480,
+    "budgets": [
+      8192,
+      42300
+    ],
+    "corpus_sha256": "3d80bf95cdffea0d6fa5befe297928543f2a4548536eedd79d320eda5f91e463",
+    "required_sha256": "81dae539ce6076442bd31666d0c662261005d1c73bbaef24a0902dec8949fe3e"
+  },
+  "evidence_sha256": "6b3a4cd30e6fe658fc70005dc018a6f9bfedd37b86a6c0cdc4b73d13ed4c61a6",
+  "missing_by_budget": {
+    "8192": {
+      "cutoff-en-01": [
+        "previous",
+        "last"
+      ],
+      "cutoff-en-04": [
+        "previous"
+      ],
+      "cutoff-en-05": [
+        "previous",
+        "last"
+      ],
+      "cutoff-en-08": [
+        "previous"
+      ],
+      "cutoff-zh-01": [
+        "previous",
+        "last"
+      ],
+      "cutoff-zh-05": [
+        "previous",
+        "last"
+      ],
+      "cutoff-zh-08": [
+        "last"
+      ],
+      "copies-zh-00": [
+        "live"
+      ],
+      "copies-zh-01": [
+        "live"
+      ],
+      "copies-zh-04": [
+        "live"
+      ],
+      "copies-zh-05": [
+        "live"
+      ],
+      "copies-zh-10": [
+        "live"
+      ],
+      "ledger-en-06": [
+        "receipt_1",
+        "receipt_4"
+      ],
+      "ledger-en-09": [
+        "receipt_4"
+      ],
+      "ledger-en-11": [
+        "receipt_4"
+      ],
+      "ledger-zh-06": [
+        "receipt_4"
+      ],
+      "ledger-zh-09": [
+        "receipt_3"
+      ],
+      "ledger-zh-11": [
+        "receipt_4"
+      ],
+      "preference-en-00": [
+        "convention"
+      ],
+      "preference-en-01": [
+        "convention"
+      ],
+      "preference-en-03": [
+        "convention"
+      ],
+      "preference-en-04": [
+        "convention"
+      ],
+      "preference-en-06": [
+        "convention"
+      ],
+      "preference-en-07": [
+        "convention"
+      ],
+      "preference-en-09": [
+        "convention"
+      ],
+      "preference-en-11": [
+        "convention"
+      ],
+      "preference-zh-03": [
+        "convention"
+      ],
+      "preference-zh-04": [
+        "convention"
+      ],
+      "preference-zh-07": [
+        "convention"
+      ]
+    },
+    "42300": {
+      "preference-en-00": [
+        "convention"
+      ],
+      "preference-en-01": [
+        "convention"
+      ],
+      "preference-en-03": [
+        "convention"
+      ],
+      "preference-en-04": [
+        "convention"
+      ],
+      "preference-en-06": [
+        "convention"
+      ],
+      "preference-en-07": [
+        "convention"
+      ],
+      "preference-en-09": [
+        "convention"
+      ],
+      "preference-en-11": [
+        "convention"
+      ],
+      "preference-zh-03": [
+        "convention"
+      ],
+      "preference-zh-04": [
+        "convention"
+      ],
+      "preference-zh-07": [
+        "convention"
+      ]
+    }
+  }
+}
